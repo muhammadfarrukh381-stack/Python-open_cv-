@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    body { background: linear-gradient(to bottom, #0b0b2b, #1b2735); color: #fff; }
+    .card { background: rgba(255,255,255,0.95); color: #000; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark" style="background:#007bff;">
+    <div class="container">
+      <a class="navbar-brand" href="#">Employee Dashboard</a>
+      <div>
+        <a class="btn btn-light btn-sm" href="/">Back to Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card p-3">
+      <h4>Employees (max 2)</h4>
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Designation</th>
+            <th>Salary</th>
+            <th>Late Days (10d)</th>
+            <th>Consecutive Late</th>
+            <th>Deduction</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in employees %}
+            <tr>
+              <td>{{ e.ID }}</td>
+              <td>{{ e.Name }}</td>
+              <td>{{ e.Designation }}</td>
+              <td>{{ e.Salary }}</td>
+              <td>{{ e.Late_Days_10 }}</td>
+              <td>{{ e.Consecutive_Late }}</td>
+              <td>${{ '%.2f'|format(e.Deduction) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

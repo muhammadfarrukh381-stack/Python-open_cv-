@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employees Attendance System</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #0b0b2b, #1b2735 70%, #090a0f);
+      overflow-x: hidden;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      position: relative;
+    }
+
+    /* 🌟 Starry Background */
+    .stars {
+      width: 1px;
+      height: 1px;
+      position: absolute;
+      background: white;
+      box-shadow: 2vw 5vh 2px white, 10vw 8vh 2px white, 15vw 15vh 1px white,
+        22vw 22vh 1px white, 28vw 12vh 2px white, 32vw 32vh 1px white,
+        38vw 18vh 2px white, 42vw 35vh 1px white, 48vw 25vh 2px white,
+        53vw 42vh 1px white, 58vw 15vh 2px white, 63vw 38vh 1px white,
+        68vw 28vh 2px white, 73vw 45vh 1px white, 78vw 32vh 2px white,
+        83vw 48vh 1px white, 88vw 20vh 2px white, 93vw 52vh 1px white,
+        98vw 35vh 2px white, 5vw 60vh 1px white, 12vw 65vh 2px white,
+        18vw 72vh 1px white, 25vw 78vh 2px white, 30vw 85vh 1px white,
+        35vw 68vh 2px white, 40vw 82vh 1px white, 45vw 92vh 2px white,
+        50vw 75vh 1px white, 55vw 88vh 2px white, 60vw 95vh 1px white,
+        65vw 72vh 2px white, 70vw 85vh 1px white, 75vw 78vh 2px white,
+        80vw 92vh 1px white, 85vw 82vh 2px white, 90vw 88vh 1px white,
+        95vw 75vh 1px white;
+      animation: twinkle 8s infinite linear;
+    }
+
+    .shooting-star {
+      position: absolute;
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(90deg, white, transparent);
+      animation: shoot 3s infinite ease-in;
+    }
+
+    .shooting-star:nth-child(2) {
+      top: 20%;
+      left: -100px;
+      animation-delay: 0s;
+    }
+
+    .shooting-star:nth-child(3) {
+      top: 35%;
+      left: -100px;
+      animation-delay: 1s;
+    }
+
+    .shooting-star:nth-child(4) {
+      top: 50%;
+      left: -100px;
+      animation-delay: 2s;
+    }
+
+    .shooting-star:nth-child(5) {
+      top: 65%;
+      left: -100px;
+      animation-delay: 3s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 0.4; }
+    }
+
+    @keyframes shoot {
+      0% {
+        transform: translateX(0) translateY(0) rotate(25deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(120vw) translateY(50vh) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    .stars::after {
+      content: "";
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      background: white;
+      box-shadow: 8vw 12vh 2px white, 16vw 18vh 1px white, 24vw 25vh 2px white,
+        33vw 15vh 1px white, 41vw 28vh 2px white, 49vw 35vh 1px white,
+        57vw 22vh 2px white, 65vw 42vh 1px white, 73vw 28vh 2px white,
+        81vw 48vh 1px white, 89vw 32vh 2px white, 97vw 45vh 1px white,
+        3vw 68vh 2px white, 11vw 75vh 1px white, 19vw 82vh 2px white,
+        27vw 88vh 1px white, 35vw 72vh 2px white, 43vw 85vh 1px white,
+        51vw 92vh 2px white, 59vw 78vh 1px white;
+      animation: twinkle 6s infinite linear reverse;
+    }
+
+    /* Existing Styles (kept same) */
+    .navbar {
+      background: #007bff;
+    }
+    .navbar-brand {
+      color: #fff !important;
+      font-weight: bold;
+    }
+    .btn-custom {
+      border-radius: 10px;
+      margin: 3px;
+    }
+    .video-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .video-feed {
+      width: 100%;
+      max-width: 600px;
+      border: 4px solid #007bff;
+      border-radius: 10px;
+    }
+    .form-card, .attendance-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      margin-bottom: 20px;
+      color: #000;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 🌠 Star Animation Background -->
+  <div class="stars"></div>
+  <div class="shooting-star"></div>
+  <div class="shooting-star"></div>
+  <div class="shooting-star"></div>
+  <div class="shooting-star"></div>
+  <div class="shooting-star"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">Employees Attendance System</a>
+      <div>
+        <a href="/employees_list" class="btn btn-dark btn-sm">Employees List dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="row">
+      <!-- Video Feed and Controls -->
+      <div class="col-md-6">
+        <div class="form-card">
+          <h4>Camera Controls</h4>
+          <form action="/start_camera" method="post" class="d-inline">
+            <button type="submit" class="btn btn-success btn-custom">Start Camera</button>
+          </form>
+          <form action="/stop_camera" method="post" class="d-inline">
+            <button type="submit" class="btn btn-danger btn-custom">Stop Camera</button>
+          </form>
+          <div class="video-container mt-3">
+            <img src="{{ url_for('video_feed') }}" class="video-feed" alt="Video Feed">
+          </div>
+        </div>
+      </div>
+
+      <!-- Forms -->
+      <div class="col-md-6">
+        <!-- Add Employee -->
+        <div class="form-card">
+          <h4>Add Employee</h4>
+          <form action="/add_employee" method="post">
+            <div class="mb-3">
+              <label for="id" class="form-label">Employee ID</label>
+              <input type="text" class="form-control" id="id" name="id" required>
+            </div>
+            <div class="mb-3">
+              <label for="name" class="form-label">Name</label>
+              <input type="text" class="form-control" id="name" name="name" required>
+            </div>
+            <div class="mb-3">
+              <label for="designation" class="form-label">Designation</label>
+              <input type="text" class="form-control" id="designation" name="designation">
+            </div>
+            <div class="mb-3">
+              <label for="salary" class="form-label">Salary</label>
+              <input type="text" class="form-control" id="salary" name="salary">
+            </div>
+            <button type="submit" class="btn btn-primary">Add Employee</button>
+          </form>
+        </div>
+
+        <!-- Register Face -->
+        <div class="form-card">
+          <h4>Register Face</h4>
+          <form action="/register_face" method="post">
+            <div class="mb-3">
+              <label for="emp_id" class="form-label">Employee ID</label>
+              <input type="text" class="form-control" id="emp_id" name="emp_id" required>
+            </div>
+            <button type="submit" class="btn btn-warning">Register Face</button>
+          </form>
+        </div>
+
+        <!-- Train Model -->
+        <div class="form-card">
+          <h4>Train Model</h4>
+          <form action="/train_model" method="post">
+            <button type="submit" class="btn btn-info">Train Model</button>
+          </form>
+        </div>
+
+        <!-- Start Recognition -->
+        <div class="form-card">
+          <h4>Start Recognition</h4>
+          <!-- Recognition Mode Indicator -->
+          <div class="mb-3">
+            <span class="fw-bold me-2">Recognition Mode:</span>
+            {% if recognition_active %}
+              {% if recognition_action == 'out' %}
+                <span class="badge bg-warning">Clock Out Mode</span>
+              {% else %}
+                <span class="badge bg-success">Clock In Mode</span>
+              {% endif %}
+            {% else %}
+              <span class="badge bg-secondary">Inactive</span>
+            {% endif %}
+          </div>
+          <form action="/start_recognition" method="post" class="d-inline">
+            <input type="hidden" name="action" value="in">
+            <button type="submit" class="btn btn-success btn-custom">Start Recognition</button>
+          </form>
+          <form action="/start_recognition" method="post" class="d-inline">
+            <input type="hidden" name="action" value="out">
+            <button type="submit" class="btn btn-warning btn-custom">Clock Out</button>
+          </form>
+          <form action="/stop_recognition" method="post" class="d-inline">
+            <button type="submit" class="btn btn-danger btn-custom">Stop Recognition</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="row">
+      <div class="col-12">
+        <div class="attendance-card">
+          <h4>Attendance Records</h4>
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Salary</th>
+                <th>Clock In</th>
+                <th>Clock Out</th>
+                <th>Date</th>
+                <th>Late</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for record in attendance %}
+                <tr>
+                  <td>{{ record.ID }}</td>
+                  <td>{{ record.Name }}</td>
+                  <td>{{ record.Designation }}</td>
+                  <td>{{ record.Salary }}</td>
+                  <td>{{ record['Clock In'] }}</td>
+                  <td>{{ record['Clock Out'] }}</td>
+                  <td>{{ record.Date }}</td>
+                  <td>{{ record.Late }}</td>
+                  <td>
+                    <form action="/delete_employee" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this employee?')">
+                      <input type="hidden" name="emp_id" value="{{ record.ID }}">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Reports Download Section -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="attendance-card">
+      <h4>Download Attendance Reports</h4>
+      <form action="/download_report" method="post" class="row g-3">
+        <!-- Filter by Department -->
+        <div class="col-md-4">
+          <label for="department" class="form-label">Department</label>
+          <select class="form-select" id="department" name="department">
+            <option value="">All Departments</option>
+            <option value="Jr Fullstack">Jr Fullstack</option>
+            <option value="Sr Frontend">Sr Frontend</option>
+          </select>
+        </div>
+
+        <!-- Filter by Date -->
+        <div class="col-md-4">
+          <label for="date" class="form-label">Select Date</label>
+          <input type="date" id="date" name="date" class="form-control">
+        </div>
+
+        <!-- Filter by Employee ID -->
+        <div class="col-md-4">
+          <label for="emp_id" class="form-label">Employee ID</label>
+          <select id="emp_id" name="emp_id" class="form-select">
+            <option value="">All Employees</option>
+            {% for e in employees %}
+              <option value="{{ e.ID }}">{{ e.ID }} - {{ e.Name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Download Buttons -->
+        <div class="col-12 mt-3 text-center">
+          <button type="submit" name="format" value="csv" class="btn btn-info btn-custom">Download CSV</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+    <!-- Chart -->
+    <div class="row">
+      <div class="col-md-6">
+        <div class="attendance-card">
+          <h4>Attendance Summary</h4>
+          <div class="d-flex align-items-center mb-3">
+            <div class="me-3">
+              <span class="badge" style="background:#28a745;width:18px;height:18px;display:inline-block;border-radius:4px;"></span>
+              <span class="ms-1">Present</span>
+            </div>
+            <div class="me-3">
+              <span class="badge" style="background:#dc3545;width:18px;height:18px;display:inline-block;border-radius:4px;"></span>
+              <span class="ms-1">Absent</span>
+            </div>
+            <div class="me-3">
+              <span class="badge" style="background:#fd7e14;width:18px;height:18px;display:inline-block;border-radius:4px;"></span>
+              <span class="ms-1">Late</span>
+            </div>
+          </div>
+          <canvas id="attendanceChart" style="max-height: 300px;"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ChartJS Script -->
+  <script>
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    const attendanceChart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: {{ chart_labels | tojson }},
+        datasets: [{
+          data: {{ chart_values | tojson }},
+          backgroundColor: ['#28a745', '#dc3545', '#fd7e14'],
+        }]
+      },
+      options: {
+        responsive: true,
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
